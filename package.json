@@ -2,11 +2,11 @@
   "name": "@ansvar/norwegian-energy-regulation-mcp",
   "version": "0.1.0",
   "mcpName": "eu.ansvar/norwegian-energy-regulation-mcp",
-  "description": "Norwegian energy regulation MCP — NVE concessions, RME tariff decisions, Statnett grid codes, DSB electrical and gas safety",
+  "description": "Norwegian energy regulation MCP \u2014 NVE concessions, RME tariff decisions, Statnett grid codes, DSB electrical and gas safety",
   "type": "module",
-  "main": "dist/src/index.js",
+  "main": "dist/index.js",
   "bin": {
-    "norwegian-energy-regulation-mcp": "dist/src/index.js"
+    "norwegian-energy-regulation-mcp": "dist/index.js"
   },
   "files": [
     "dist",
@@ -45,14 +45,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx src/http-server.ts",
-    "start": "node dist/src/http-server.js",
+    "start": "node dist/http-server.js",
     "seed": "npx tsx scripts/seed-sample.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "tsc --noEmit",
-    "ingest:full": "tsx scripts/ingest-all.ts --force",
+    "ingest:full": "npm run ingest:fetch && npm run build:db && npm run coverage:update",
     "freshness:check": "tsx scripts/check-freshness.ts",
     "coverage:update": "tsx scripts/update-coverage.ts",
-    "coverage:verify": "tsx scripts/verify-coverage.ts"
+    "coverage:verify": "tsx scripts/verify-coverage.ts",
+    "ingest:fetch": "tsx scripts/ingest-fetch.ts",
+    "ingest:diff": "tsx scripts/ingest-diff.ts",
+    "test:contract": "echo \"No contract tests yet\" && exit 0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",

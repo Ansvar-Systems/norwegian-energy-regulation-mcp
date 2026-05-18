@@ -33,6 +33,7 @@ import {
   getRecordCounts,
   getRegulationCountByRegulator,
 } from "./db.js";
+import { buildCitation, buildItemAttribution } from "./citation.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -272,7 +273,7 @@ function makeMeta() {
 function textContent(data: unknown) {
   const payload =
     data !== null && typeof data === "object" && !Array.isArray(data)
-      ? { ...(data as Record<string, unknown>), ...makeMeta() }
+      ? { ...(data as unknown as Record<string, unknown>), ...makeMeta() }
       : { data, ...makeMeta() };
   return {
     content: [
@@ -318,7 +319,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           status: parsed.status,
           limit: parsed.limit,
         });
-        return textContent({ results, count: results.length });
+        const resultsWithCitation = results.map((__r) => {
+          const __row = __r as unknown as Record<string, unknown>;
+          return {
+            ...__row,
+            _citation: buildItemAttribution(
+              __row["url"] != null ? String(__row["url"]) : (__row["source_url"] != null ? String(__row["source_url"]) : undefined),
+            ),
+          };
+        });
+        return textContent({ results: resultsWithCitation, count: resultsWithCitation.length });
       }
 
       case "no_energy_get_regulation": {
@@ -327,7 +337,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (!regulation) {
           return errorContent(`Regulation not found: ${parsed.reference}`);
         }
-        return textContent(regulation);
+        const r = regulation as unknown as Record<string, unknown>;
+        return textContent({
+          ...r,
+          _citation: buildCitation(
+            String(r.reference ?? parsed.reference),
+            String(r.title ?? r.reference ?? parsed.reference),
+            "no_energy_get_regulation",
+            { reference: parsed.reference },
+          ),
+        });
       }
 
       case "no_energy_search_grid_codes": {
@@ -337,7 +356,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           code_type: parsed.code_type,
           limit: parsed.limit,
         });
-        return textContent({ results, count: results.length });
+        const resultsWithCitation = results.map((__r) => {
+          const __row = __r as unknown as Record<string, unknown>;
+          return {
+            ...__row,
+            _citation: buildItemAttribution(
+              __row["url"] != null ? String(__row["url"]) : (__row["source_url"] != null ? String(__row["source_url"]) : undefined),
+            ),
+          };
+        });
+        return textContent({ results: resultsWithCitation, count: resultsWithCitation.length });
       }
 
       case "no_energy_get_grid_code": {
@@ -346,7 +374,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (!code) {
           return errorContent(`Grid code not found: ID ${parsed.document_id}`);
         }
-        return textContent(code);
+        const c = code as unknown as Record<string, unknown>;
+        return textContent({
+          ...c,
+          _citation: buildCitation(
+            String(c.reference ?? c.title ?? `grid-code-${parsed.document_id}`),
+            String(c.title ?? `Grid Code ${parsed.document_id}`),
+            "no_energy_get_grid_code",
+            { document_id: String(parsed.document_id) },
+          ),
+        });
       }
 
       case "no_energy_search_decisions": {
@@ -356,7 +393,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           decision_type: parsed.decision_type,
           limit: parsed.limit,
         });
-        return textContent({ results, count: results.length });
+        const resultsWithCitation = results.map((__r) => {
+          const __row = __r as unknown as Record<string, unknown>;
+          return {
+            ...__row,
+            _citation: buildItemAttribution(
+              __row["url"] != null ? String(__row["url"]) : (__row["source_url"] != null ? String(__row["source_url"]) : undefined),
+            ),
+          };
+        });
+        return textContent({ results: resultsWithCitation, count: resultsWithCitation.length });
       }
 
       case "no_energy_about": {
