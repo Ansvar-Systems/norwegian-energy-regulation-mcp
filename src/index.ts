@@ -33,7 +33,7 @@ import {
   getRecordCounts,
   getRegulationCountByRegulator,
 } from "./db.js";
-import { buildCitation } from "./citation.js";
+import { buildCitation, buildItemAttribution } from "./citation.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -319,7 +319,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           status: parsed.status,
           limit: parsed.limit,
         });
-        return textContent({ results, count: results.length });
+        const resultsWithCitation = results.map((__r) => {
+          const __row = __r as unknown as Record<string, unknown>;
+          return {
+            ...__row,
+            _citation: buildItemAttribution(
+              __row["url"] != null ? String(__row["url"]) : (__row["source_url"] != null ? String(__row["source_url"]) : undefined),
+            ),
+          };
+        });
+        return textContent({ results: resultsWithCitation, count: resultsWithCitation.length });
       }
 
       case "no_energy_get_regulation": {
@@ -347,7 +356,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           code_type: parsed.code_type,
           limit: parsed.limit,
         });
-        return textContent({ results, count: results.length });
+        const resultsWithCitation = results.map((__r) => {
+          const __row = __r as unknown as Record<string, unknown>;
+          return {
+            ...__row,
+            _citation: buildItemAttribution(
+              __row["url"] != null ? String(__row["url"]) : (__row["source_url"] != null ? String(__row["source_url"]) : undefined),
+            ),
+          };
+        });
+        return textContent({ results: resultsWithCitation, count: resultsWithCitation.length });
       }
 
       case "no_energy_get_grid_code": {
@@ -375,7 +393,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           decision_type: parsed.decision_type,
           limit: parsed.limit,
         });
-        return textContent({ results, count: results.length });
+        const resultsWithCitation = results.map((__r) => {
+          const __row = __r as unknown as Record<string, unknown>;
+          return {
+            ...__row,
+            _citation: buildItemAttribution(
+              __row["url"] != null ? String(__row["url"]) : (__row["source_url"] != null ? String(__row["source_url"]) : undefined),
+            ),
+          };
+        });
+        return textContent({ results: resultsWithCitation, count: resultsWithCitation.length });
       }
 
       case "no_energy_about": {
