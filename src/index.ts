@@ -273,7 +273,7 @@ function makeMeta() {
 function textContent(data: unknown) {
   const payload =
     data !== null && typeof data === "object" && !Array.isArray(data)
-      ? { ...(data as Record<string, unknown>), ...makeMeta() }
+      ? { ...(data as unknown as Record<string, unknown>), ...makeMeta() }
       : { data, ...makeMeta() };
   return {
     content: [
@@ -328,7 +328,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (!regulation) {
           return errorContent(`Regulation not found: ${parsed.reference}`);
         }
-        const r = regulation as Record<string, unknown>;
+        const r = regulation as unknown as Record<string, unknown>;
         return textContent({
           ...r,
           _citation: buildCitation(
@@ -356,7 +356,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (!code) {
           return errorContent(`Grid code not found: ID ${parsed.document_id}`);
         }
-        const c = code as Record<string, unknown>;
+        const c = code as unknown as Record<string, unknown>;
         return textContent({
           ...c,
           _citation: buildCitation(
